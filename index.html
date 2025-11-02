@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的博物馆之旅 - 童趣画板</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', '微软雅黑', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        body {
+            background-color: #f9f4ff;
+            background-image: radial-gradient(#e1d4ff 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #5a3d8a;
+            height: 100vh;
+            overflow: hidden;
+            padding: 20px;
+            touch-action: none;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 3px solid #ffb6e1;
+            flex-shrink: 0;
+        }
+        
+        h1 {
+            color: #ff6b9d;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 0 #ffd1e8;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .toolbar {
+            width: 200px;
+            background-color: #fff;
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 3px solid #a6e3ff;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        
+        .tool-section {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px dashed #d0bfff;
+        }
+        
+        .tool-section h3 {
+            color: #6b8cff;
+            margin-bottom: 10px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .tool-section h3::before {
+            content: "✦";
+            color: #ff9e6d;
+        }
+        
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .tool-btn {
+            background-color: #e1f7ff;
+            border: 2px solid #6b8cff;
+            border-radius: 12px;
+            padding: 8px 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            color: #5a3d8a;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            aspect-ratio: 1;
+            text-align: center;
+            touch-action: manipulation;
+        }
+        
+        .tool-btn:hover {
+            background-color: #d0eeff;
+            transform: translateY(-3px);
+        }
+        
+        .tool-btn.active {
+            background-color: #ffd1e8;
+            border-color: #ff6b9d;
+        }
+        
+        .color-picker {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+        }
+        
+        .color-option {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s;
+            touch-action: manipulation;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.2);
+        }
+        
+        .color-option.active {
+            border-color: #333;
+            transform: scale(1.2);
+        }
+        
+        .size-options {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        
+        .size-option {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #e1f7ff;
+            border: 2px solid #6b8cff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            touch-action: manipulation;
+        }
+        
+        .size-option:hover {
+            background-color: #d0eeff;
+        }
+        
+        .size-option.active {
+            background-color: #ffd1e8;
+            border-color: #ff6b9d;
+        }
+        
+        .size-circle {
+            background-color: #5a3d8a;
+            border-radius: 50%;
+            position: absolute;
+        }
+        
+        .size-2 .size-circle {
+            width: 6px;
+            height: 6px;
+        }
+        
+        .size-5 .size-circle {
+            width: 12px;
+            height: 12px;
+        }
+        
+        .size-10 .size-circle {
+            width: 18px;
+            height: 18px;
+        }
+        
+        .size-20 .size-circle {
+            width: 24px;
+            height: 24px;
+        }
+        
+        .canvas-container {
+            flex: 1;
+            background-color: #fff;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 3px solid #ffd166;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            touch-action: none;
+        }
+        
+        #drawingCanvas {
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            border-radius: 10px;
+            border: 2px dashed #c4a8ff;
+            cursor: crosshair;
+            touch-action: none;
+        }
+        
+        #movableContainer {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            pointer-events: none;
+        }
+        
+        .material-library {
+            margin-top: auto;
+        }
+        
+        .material-library h3 {
+            color: #4caf50;
+            margin-bottom: 10px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .material-library h3::before {
+            content: "✦";
+            color: #ff9e6d;
+        }
+        
+        .materials-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .materials-modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border: 3px solid #9dff9d;
+        }
+        
+        .materials-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ffd1e8;
+        }
+        
+        .materials-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        
+        .material-item {
+            width: 100%;
+            aspect-ratio: 1;
+            background-color: #e8f5e9;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 2px solid #4caf50;
+            transition: all 0.3s;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+        
+        .material-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+        
+        .material-item img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .material-item.text {
+            font-size: 1.2rem;
+            color: #5a3d8a;
+        }
+        
+        .save-btn {
+            display: block;
+            margin: 20px auto;
+            background-color: #ff9e6d;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 0 #ff7b3e;
+            flex-shrink: 0;
+            touch-action: manipulation;
+        }
+        
+        .save-btn:hover {
+            background-color: #ff8a52;
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #ff7b3e;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ffd1e8;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #ff6b9d;
+            touch-action: manipulation;
+        }
+        
+        .speech-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .speech-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            touch-action: manipulation;
+        }
+        
+        .start-speech {
+            background-color: #a6e3ff;
+            color: #0066cc;
+        }
+        
+        .stop-speech {
+            background-color: #ffb6e1;
+            color: #cc0066;
+        }
+        
+        .tool-settings-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .tool-settings-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 350px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border: 3px solid #a6e3ff;
+        }
+        
+        .apply-btn {
+            background-color: #ff9e6d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 15px;
+            touch-action: manipulation;
+        }
+        
+        .apply-btn:hover {
+            background-color: #ff8a52;
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 10px;
+            border-radius: 5px;
+            background: #d0bfff;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ff6b9d;
+            cursor: pointer;
+        }
+        
+        /* 可移动元素的样式 */
+        .movable {
+            position: absolute;
+            cursor: move;
+            user-select: none;
+            pointer-events: auto;
+            touch-action: none;
+        }
+        
+        .movable.selected {
+            outline: 2px dashed #ff6b9d;
+        }
+        
+        .resize-handle {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #6b8cff;
+            border: 1px solid white;
+            border-radius: 50%;
+            pointer-events: auto;
+            touch-action: none;
+        }
+        
+        .rotate-handle {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background-color: #ff9e6d;
+            border: 1px solid white;
+            border-radius: 50%;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            cursor: grab;
+            pointer-events: auto;
+            touch-action: none;
+        }
+        
+        .text-element {
+            padding: 5px;
+            font-family: 'Comic Sans MS', '微软雅黑', sans-serif;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space: normal;
+            overflow: hidden;
+        }
+        
+        .image-element {
+            max-width: 100%;
+            max-height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>我的博物馆之旅</h1>
+        </header>
+        
+        <div class="main-content">
+            <div class="toolbar">
+                <div class="tool-section">
+                    <h3>绘画工具</h3>
+                    <div class="tool-grid">
+                        <button class="tool-btn active" id="pencilBtn">
+                            <span style="font-size: 18px;">✏️</span>
+                            <span>画笔</span>
+                        </button>
+                        <button class="tool-btn" id="eraserBtn">
+                            <span style="font-size: 18px;">🧽</span>
+                            <span>橡皮擦</span>
+                        </button>
+                        <button class="tool-btn" id="selectBtn">
+                            <span style="font-size: 18px;">👆</span>
+                            <span>选择</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="tool-section">
+                    <h3>文字工具</h3>
+                    <div class="tool-grid">
+                        <button class="tool-btn" id="textBtn">
+                            <span style="font-size: 18px;">🔤</span>
+                            <span>添加文字</span>
+                        </button>
+                        <button class="tool-btn" id="speechBtn">
+                            <span style="font-size: 18px;">🎤</span>
+                            <span>语音转文字</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="tool-section">
+                    <h3>图片工具</h3>
+                    <div class="tool-grid">
+                        <button class="tool-btn" id="addImageBtn">
+                            <span style="font-size: 18px;">🖼️</span>
+                            <span>添加图片</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="material-library">
+                    <h3>素材库</h3>
+                    <div class="tool-grid">
+                        <button class="tool-btn" id="openMaterialsBtn">
+                            <span style="font-size: 18px;">📚</span>
+                            <span>素材库</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="canvas-container">
+                <canvas id="drawingCanvas"></canvas>
+                <div id="movableContainer"></div>
+            </div>
+        </div>
+        
+        <button class="save-btn" id="saveBtn">💾 保存到本地</button>
+    </div>
+    
+    <!-- 画笔/橡皮擦设置模态框 -->
+    <div class="tool-settings-modal" id="toolSettingsModal">
+        <div class="tool-settings-content">
+            <div class="modal-header">
+                <h3 id="toolSettingsTitle">画笔设置</h3>
+                <button class="close-btn" id="closeToolSettingsModal">&times;</button>
+            </div>
+            <div class="tool-section" id="colorSection">
+                <h3>颜色选择</h3>
+                <div class="color-picker">
+                    <div class="color-option active" style="background-color: #ff6b9d;" data-color="#ff6b9d"></div>
+                    <div class="color-option" style="background-color: #6b8cff;" data-color="#6b8cff"></div>
+                    <div class="color-option" style="background-color: #4caf50;" data-color="#4caf50"></div>
+                    <div class="color-option" style="background-color: #ff9e6d;" data-color="#ff9e6d"></div>
+                    <div class="color-option" style="background-color: #9d6bff;" data-color="#9d6bff"></div>
+                    <div class="color-option" style="background-color: #000000;" data-color="#000000"></div>
+                </div>
+            </div>
+            <div class="tool-section">
+                <h3>粗细设置</h3>
+                <div class="size-options">
+                    <div class="size-option size-2 active" data-size="2">
+                        <div class="size-circle"></div>
+                    </div>
+                    <div class="size-option size-5" data-size="5">
+                        <div class="size-circle"></div>
+                    </div>
+                    <div class="size-option size-10" data-size="10">
+                        <div class="size-circle"></div>
+                    </div>
+                    <div class="size-option size-20" data-size="20">
+                        <div class="size-circle"></div>
+                    </div>
+                </div>
+            </div>
+            <button class="apply-btn" id="applyToolSettings">应用设置</button>
+        </div>
+    </div>
+    
+    <!-- 文字编辑模态框 -->
+    <div class="tool-settings-modal" id="textEditModal">
+        <div class="tool-settings-content">
+            <div class="modal-header">
+                <h3>编辑文字</h3>
+                <button class="close-btn" id="closeTextEditModal">&times;</button>
+            </div>
+            <div class="tool-section">
+                <h3>颜色选择</h3>
+                <div class="color-picker">
+                    <div class="color-option" style="background-color: #ff6b9d;" data-color="#ff6b9d"></div>
+                    <div class="color-option" style="background-color: #6b8cff;" data-color="#6b8cff"></div>
+                    <div class="color-option" style="background-color: #4caf50;" data-color="#4caf50"></div>
+                    <div class="color-option" style="background-color: #ff9e6d;" data-color="#ff9e6d"></div>
+                    <div class="color-option" style="background-color: #9d6bff;" data-color="#9d6bff"></div>
+                    <div class="color-option" style="background-color: #000000;" data-color="#000000"></div>
+                </div>
+            </div>
+            <div class="tool-section">
+                <h3>文字大小</h3>
+                <div class="slider-container">
+                    <span>大小:</span>
+                    <input type="range" id="fontSizeSlider" min="10" max="72" value="24">
+                    <span id="fontSizeValue">24</span>
+                </div>
+            </div>
+            <button class="apply-btn" id="applyTextEdit">应用设置</button>
+        </div>
+    </div>
+    
+    <!-- 素材库模态框 -->
+    <div class="materials-modal" id="materialsModal">
+        <div class="materials-modal-content">
+            <div class="materials-modal-header">
+                <h3>素材库</h3>
+                <button class="close-btn" id="closeMaterialsModal">&times;</button>
+            </div>
+            <div class="materials-grid">
+                <div class="material-item" data-type="image" data-src="dinosaur.png">
+                    <span>🦕</span>
+                </div>
+                <div class="material-item" data-type="image" data-src="fossil.png">
+                    <span>🦴</span>
+                </div>
+                <div class="material-item" data-type="image" data-src="painting.png">
+                    <span>🖼️</span>
+                </div>
+                <div class="material-item" data-type="image" data-src="vase.png">
+                    <span>🏺</span>
+                </div>
+                <div class="material-item text" data-type="text" data-text="博物馆">
+                    博物馆
+                </div>
+                <div class="material-item text" data-type="text" data-text="恐龙">
+                    恐龙
+                </div>
+                <div class="material-item text" data-type="text" data-text="化石">
+                    化石
+                </div>
+                <div class="material-item text" data-type="text" data-text="历史">
+                    历史
+                </div>
+                <div class="material-item" data-type="image" data-src="statue.png">
+                    <span>🗿</span>
+                </div>
+                <div class="material-item" data-type="image" data-src="butterfly.png">
+                    <span>🦋</span>
+                </div>
+                <div class="material-item" data-type="image" data-src="shell.png">
+                    <span>🐚</span>
+                </div>
+                <div class="material-item" data-type="image" data-src="gem.png">
+                    <span>💎</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 文字输入模态框 -->
+    <div class="modal" id="textModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加文字</h3>
+                <button class="close-btn" id="closeTextModal">&times;</button>
+            </div>
+            <textarea id="textInput" placeholder="请输入文字..." rows="4" style="width: 100%; padding: 10px; border-radius: 10px; border: 2px solid #a6e3ff;"></textarea>
+            <button class="apply-btn" id="addTextBtn">添加文字</button>
+        </div>
+    </div>
+    
+    <!-- 语音转文字模态框 -->
+    <div class="modal" id="speechModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>语音转文字</h3>
+                <button class="close-btn" id="closeSpeechModal">&times;</button>
+            </div>
+            <p>点击开始录音，最多60秒</p>
+            <div class="speech-controls">
+                <button class="speech-btn start-speech" id="startSpeech">开始录音</button>
+                <button class="speech-btn stop-speech" id="stopSpeech" disabled>停止录音</button>
+            </div>
+            <div id="speechResult" style="margin-top: 15px; padding: 10px; background-color: #f0f0f0; border-radius: 10px; min-height: 100px; max-height: 200px; overflow-y: auto;">
+                识别结果将显示在这里...
+            </div>
+            <button class="apply-btn" id="useSpeechText" disabled>使用这段文字</button>
+        </div>
+    </div>
+
+    <script>
+        // 获取Canvas和上下文
+        const canvas = document.getElementById('drawingCanvas');
+        const ctx = canvas.getContext('2d');
+        const movableContainer = document.getElementById('movableContainer');
+        
+        // 设置Canvas大小
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth - 40; // 减去padding
+            canvas.height = container.clientHeight - 40;
+            redrawCanvas();
+        }
+        
+        // 初始化画布
+        function initCanvas() {
+            resizeCanvas();
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+        }
+        
+        // 重绘画布（用于调整大小时）
+        function redrawCanvas() {
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        // 绘画状态
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        let currentTool = 'pencil';
+        let currentColor = '#ff6b9d';
+        let brushSize = 5;
+        let selectedElement = null;
+        let selectedTextElement = null;
+        
+        // 工具按钮事件
+        document.getElementById('pencilBtn').addEventListener('click', () => {
+            currentTool = 'pencil';
+            document.getElementById('pencilBtn').classList.add('active');
+            document.getElementById('eraserBtn').classList.remove('active');
+            document.getElementById('selectBtn').classList.remove('active');
+            canvas.style.cursor = 'crosshair';
+            
+            // 打开画笔设置模态框
+            document.getElementById('toolSettingsTitle').textContent = '画笔设置';
+            document.getElementById('colorSection').style.display = 'block';
+            document.getElementById('toolSettingsModal').style.display = 'flex';
+        });
+        
+        document.getElementById('eraserBtn').addEventListener('click', () => {
+            currentTool = 'eraser';
+            document.getElementById('eraserBtn').classList.add('active');
+            document.getElementById('pencilBtn').classList.remove('active');
+            document.getElementById('selectBtn').classList.remove('active');
+            canvas.style.cursor = 'crosshair';
+            
+            // 打开橡皮擦设置模态框
+            document.getElementById('toolSettingsTitle').textContent = '橡皮擦设置';
+            document.getElementById('colorSection').style.display = 'none';
+            document.getElementById('toolSettingsModal').style.display = 'flex';
+        });
+        
+        document.getElementById('selectBtn').addEventListener('click', () => {
+            currentTool = 'select';
+            document.getElementById('selectBtn').classList.add('active');
+            document.getElementById('pencilBtn').classList.remove('active');
+            document.getElementById('eraserBtn').classList.remove('active');
+            canvas.style.cursor = 'default';
+        });
+        
+        // 工具设置模态框
+        const toolSettingsModal = document.getElementById('toolSettingsModal');
+        const closeToolSettingsModal = document.getElementById('closeToolSettingsModal');
+        const applyToolSettingsBtn = document.getElementById('applyToolSettings');
+        
+        closeToolSettingsModal.addEventListener('click', () => {
+            toolSettingsModal.style.display = 'none';
+        });
+        
+        applyToolSettingsBtn.addEventListener('click', () => {
+            toolSettingsModal.style.display = 'none';
+        });
+        
+        // 文字编辑模态框
+        const textEditModal = document.getElementById('textEditModal');
+        const closeTextEditModal = document.getElementById('closeTextEditModal');
+        const applyTextEditBtn = document.getElementById('applyTextEdit');
+        const fontSizeSlider = document.getElementById('fontSizeSlider');
+        const fontSizeValue = document.getElementById('fontSizeValue');
+        
+        closeTextEditModal.addEventListener('click', () => {
+            textEditModal.style.display = 'none';
+        });
+        
+        fontSizeSlider.addEventListener('input', function() {
+            fontSizeValue.textContent = this.value;
+        });
+        
+        applyTextEditBtn.addEventListener('click', () => {
+            if (selectedTextElement) {
+                // 应用颜色
+                const selectedColorOption = textEditModal.querySelector('.color-option.active');
+                if (selectedColorOption) {
+                    const color = selectedColorOption.getAttribute('data-color');
+                    selectedTextElement.style.color = color;
+                }
+                
+                // 应用字体大小
+                const fontSize = fontSizeSlider.value;
+                selectedTextElement.style.fontSize = `${fontSize}px`;
+            }
+            textEditModal.style.display = 'none';
+        });
+        
+        // 颜色选择
+        document.querySelectorAll('.color-option').forEach(option => {
+            option.addEventListener('click', function() {
+                const parentModal = this.closest('.tool-settings-content');
+                parentModal.querySelectorAll('.color-option').forEach(opt => {
+                    opt.classList.remove('active');
+                });
+                this.classList.add('active');
+                currentColor = this.getAttribute('data-color');
+            });
+        });
+        
+        // 粗细选择
+        document.querySelectorAll('.size-option').forEach(option => {
+            option.addEventListener('click', function() {
+                const parentModal = this.closest('.tool-settings-content');
+                parentModal.querySelectorAll('.size-option').forEach(opt => {
+                    opt.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                if (this.hasAttribute('data-size')) {
+                    brushSize = parseInt(this.getAttribute('data-size'));
+                }
+            });
+        });
+        
+        // 绘画功能
+        function startDrawing(e) {
+            if (currentTool === 'select') return;
+            
+            isDrawing = true;
+            [lastX, lastY] = getCoordinates(e);
+        }
+        
+        function draw(e) {
+            if (!isDrawing || currentTool === 'select') return;
+            
+            const [x, y] = getCoordinates(e);
+            
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(x, y);
+            
+            if (currentTool === 'pencil') {
+                ctx.strokeStyle = currentColor;
+                ctx.lineWidth = brushSize;
+            } else if (currentTool === 'eraser') {
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = brushSize;
+            }
+            
+            ctx.stroke();
+            
+            [lastX, lastY] = [x, y];
+        }
+        
+        function stopDrawing() {
+            isDrawing = false;
+        }
+        
+        function getCoordinates(e) {
+            let x, y;
+            
+            if (e.type.includes('touch')) {
+                x = e.touches[0].clientX - canvas.getBoundingClientRect().left;
+                y = e.touches[0].clientY - canvas.getBoundingClientRect().top;
+            } else {
+                x = e.offsetX;
+                y = e.offsetY;
+            }
+            
+            return [x, y];
+        }
+        
+        // 鼠标事件
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+        
+        // 触摸事件
+        canvas.addEventListener('touchstart', startDrawing);
+        canvas.addEventListener('touchmove', draw);
+        canvas.addEventListener('touchend', stopDrawing);
+        
+        // 文字工具
+        const textModal = document.getElementById('textModal');
+        const textBtn = document.getElementById('textBtn');
+        const closeTextModal = document.getElementById('closeTextModal');
+        const addTextBtn = document.getElementById('addTextBtn');
+        const textInput = document.getElementById('textInput');
+        
+        textBtn.addEventListener('click', () => {
+            textModal.style.display = 'flex';
+            textInput.focus();
+        });
+        
+        closeTextModal.addEventListener('click', () => {
+            textModal.style.display = 'none';
+        });
+        
+        addTextBtn.addEventListener('click', () => {
+            const text = textInput.value.trim();
+            if (text) {
+                addTextElement(text);
+                textModal.style.display = 'none';
+                textInput.value = '';
+            }
+        });
+        
+        // 添加可移动文字元素
+        function addTextElement(text) {
+            const textElement = document.createElement('div');
+            textElement.className = 'movable text-element';
+            textElement.textContent = text;
+            textElement.style.color = currentColor;
+            textElement.style.fontSize = '24px';
+            textElement.style.left = `${canvas.width / 2 - 50}px`;
+            textElement.style.top = `${canvas.height / 2 - 15}px`;
+            
+            // 添加控制点
+            addControlPoints(textElement);
+            
+            // 添加到容器
+            movableContainer.appendChild(textElement);
+            
+            // 设置为选中状态
+            selectElement(textElement);
+            
+            // 添加移动功能
+            makeMovable(textElement);
+            
+            // 双击文字打开编辑模态框
+            textElement.addEventListener('dblclick', function(e) {
+                e.stopPropagation();
+                selectedTextElement = this;
+                
+                // 设置当前颜色为选中状态
+                const colorOptions = textEditModal.querySelectorAll('.color-option');
+                colorOptions.forEach(option => {
+                    if (option.getAttribute('data-color') === this.style.color) {
+                        option.classList.add('active');
+                    } else {
+                        option.classList.remove('active');
+                    }
+                });
+                
+                // 设置当前字体大小为滑块值
+                const fontSize = parseInt(this.style.fontSize);
+                fontSizeSlider.value = fontSize;
+                fontSizeValue.textContent = fontSize;
+                
+                textEditModal.style.display = 'flex';
+            });
+        }
+        
+        // 语音转文字
+        const speechModal = document.getElementById('speechModal');
+        const speechBtn = document.getElementById('speechBtn');
+        const closeSpeechModal = document.getElementById('closeSpeechModal');
+        const startSpeechBtn = document.getElementById('startSpeech');
+        const stopSpeechBtn = document.getElementById('stopSpeech');
+        const speechResult = document.getElementById('speechResult');
+        const useSpeechTextBtn = document.getElementById('useSpeechText');
+        
+        let recognition;
+        let isRecording = false;
+        let finalTranscript = '';
+        
+        // 检查浏览器是否支持语音识别
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'zh-CN';
+            
+            recognition.onresult = function(event) {
+                let interimTranscript = '';
+                
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript + ' ';
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+                
+                // 显示所有识别到的文字，包括最终结果和临时结果
+                speechResult.innerHTML = finalTranscript + '<br><em>' + interimTranscript + '</em>';
+                
+                if (finalTranscript) {
+                    useSpeechTextBtn.disabled = false;
+                }
+            };
+            
+            recognition.onend = function() {
+                isRecording = false;
+                startSpeechBtn.disabled = false;
+                stopSpeechBtn.disabled = true;
+            };
+        } else {
+            speechResult.textContent = "您的浏览器不支持语音识别功能，请使用Chrome浏览器。";
+            startSpeechBtn.disabled = true;
+        }
+        
+        speechBtn.addEventListener('click', () => {
+            speechModal.style.display = 'flex';
+            finalTranscript = '';
+            speechResult.textContent = "识别结果将显示在这里...";
+            useSpeechTextBtn.disabled = true;
+        });
+        
+        closeSpeechModal.addEventListener('click', () => {
+            speechModal.style.display = 'none';
+            if (isRecording) {
+                recognition.stop();
+            }
+        });
+        
+        startSpeechBtn.addEventListener('click', () => {
+            if (recognition && !isRecording) {
+                recognition.start();
+                isRecording = true;
+                startSpeechBtn.disabled = true;
+                stopSpeechBtn.disabled = false;
+                speechResult.textContent = "正在录音...请说话";
+            }
+        });
+        
+        stopSpeechBtn.addEventListener('click', () => {
+            if (recognition && isRecording) {
+                recognition.stop();
+            }
+        });
+        
+        useSpeechTextBtn.addEventListener('click', () => {
+            addTextElement(finalTranscript.trim());
+            speechModal.style.display = 'none';
+        });
+        
+        // 图片工具
+        const addImageBtn = document.getElementById('addImageBtn');
+        
+        addImageBtn.addEventListener('click', () => {
+            // 创建文件输入元素
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = 'image/*';
+            
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        addImageElement(event.target.result);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            fileInput.click();
+        });
+        
+        // 添加可移动图片元素
+        function addImageElement(src) {
+            const img = new Image();
+            img.onload = function() {
+                const imageElement = document.createElement('div');
+                imageElement.className = 'movable';
+                imageElement.style.width = `${img.width > 200 ? 200 : img.width}px`;
+                imageElement.style.height = `${img.height > 200 ? 200 : img.height}px`;
+                imageElement.style.left = `${canvas.width / 2 - 100}px`;
+                imageElement.style.top = `${canvas.height / 2 - 100}px`;
+                
+                const imgElem = document.createElement('img');
+                imgElem.src = src;
+                imgElem.className = 'image-element';
+                imgElem.style.width = '100%';
+                imgElem.style.height = '100%';
+                imgElem.style.objectFit = 'contain';
+                
+                imageElement.appendChild(imgElem);
+                
+                // 添加控制点
+                addControlPoints(imageElement);
+                
+                // 添加到容器
+                movableContainer.appendChild(imageElement);
+                
+                // 设置为选中状态
+                selectElement(imageElement);
+                
+                // 添加移动功能
+                makeMovable(imageElement);
+            };
+            img.src = src;
+        }
+        
+        // 素材库
+        const materialsModal = document.getElementById('materialsModal');
+        const openMaterialsBtn = document.getElementById('openMaterialsBtn');
+        const closeMaterialsModal = document.getElementById('closeMaterialsModal');
+        
+        openMaterialsBtn.addEventListener('click', () => {
+            materialsModal.style.display = 'flex';
+        });
+        
+        closeMaterialsModal.addEventListener('click', () => {
+            materialsModal.style.display = 'none';
+        });
+        
+        // 素材库项目点击事件
+        document.querySelectorAll('.material-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const type = this.getAttribute('data-type');
+                
+                if (type === 'image') {
+                    // 在实际应用中，这里应该加载真实的图片
+                    // 这里使用emoji作为示例
+                    const emoji = this.querySelector('span').textContent;
+                    
+                    const textElement = document.createElement('div');
+                    textElement.className = 'movable text-element';
+                    textElement.textContent = emoji;
+                    textElement.style.fontSize = '72px';
+                    textElement.style.left = `${canvas.width / 2 - 36}px`;
+                    textElement.style.top = `${canvas.height / 2 - 36}px`;
+                    
+                    // 添加控制点
+                    addControlPoints(textElement);
+                    
+                    // 添加到容器
+                    movableContainer.appendChild(textElement);
+                    
+                    // 设置为选中状态
+                    selectElement(textElement);
+                    
+                    // 添加移动功能
+                    makeMovable(textElement);
+                    
+                    // 关闭素材库
+                    materialsModal.style.display = 'none';
+                } else if (type === 'text') {
+                    const text = this.getAttribute('data-text');
+                    addTextElement(text);
+                    
+                    // 关闭素材库
+                    materialsModal.style.display = 'none';
+                }
+            });
+        });
+        
+        // 添加控制点（四角放缩和顶部旋转点）
+        function addControlPoints(element) {
+            // 四角放缩点
+            const resizeHandles = [
+                { position: 'top-left', cursor: 'nw-resize' },
+                { position: 'top-right', cursor: 'ne-resize' },
+                { position: 'bottom-left', cursor: 'sw-resize' },
+                { position: 'bottom-right', cursor: 'se-resize' }
+            ];
+            
+            resizeHandles.forEach(handle => {
+                const resizeHandle = document.createElement('div');
+                resizeHandle.className = 'resize-handle';
+                resizeHandle.style.cursor = handle.cursor;
+                
+                if (handle.position === 'top-left') {
+                    resizeHandle.style.top = '-10px';
+                    resizeHandle.style.left = '-10px';
+                } else if (handle.position === 'top-right') {
+                    resizeHandle.style.top = '-10px';
+                    resizeHandle.style.right = '-10px';
+                } else if (handle.position === 'bottom-left') {
+                    resizeHandle.style.bottom = '-10px';
+                    resizeHandle.style.left = '-10px';
+                } else if (handle.position === 'bottom-right') {
+                    resizeHandle.style.bottom = '-10px';
+                    resizeHandle.style.right = '-10px';
+                }
+                
+                // 添加调整大小功能
+                makeResizable(resizeHandle, element, handle.position);
+                
+                element.appendChild(resizeHandle);
+            });
+            
+            // 顶部旋转点
+            const rotateHandle = document.createElement('div');
+            rotateHandle.className = 'rotate-handle';
+            rotateHandle.style.cursor = 'grab';
+            
+            // 添加旋转功能
+            makeRotatable(rotateHandle, element);
+            
+            element.appendChild(rotateHandle);
+        }
+        
+        // 使元素可调整大小
+        function makeResizable(handle, element, position) {
+            let isResizing = false;
+            let startX, startY, startWidth, startHeight, startLeft, startTop;
+            
+            // 鼠标事件
+            handle.addEventListener('mousedown', function(e) {
+                e.stopPropagation();
+                isResizing = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                startWidth = parseInt(document.defaultView.getComputedStyle(element).width, 10);
+                startHeight = parseInt(document.defaultView.getComputedStyle(element).height, 10);
+                startLeft = parseInt(document.defaultView.getComputedStyle(element).left, 10);
+                startTop = parseInt(document.defaultView.getComputedStyle(element).top, 10);
+                
+                document.addEventListener('mousemove', resize);
+                document.addEventListener('mouseup', stopResize);
+            });
+            
+            // 触摸事件
+            handle.addEventListener('touchstart', function(e) {
+                e.stopPropagation();
+                e.preventDefault();
+                isResizing = true;
+                const touch = e.touches[0];
+                startX = touch.clientX;
+                startY = touch.clientY;
+                startWidth = parseInt(document.defaultView.getComputedStyle(element).width, 10);
+                startHeight = parseInt(document.defaultView.getComputedStyle(element).height, 10);
+                startLeft = parseInt(document.defaultView.getComputedStyle(element).left, 10);
+                startTop = parseInt(document.defaultView.getComputedStyle(element).top, 10);
+                
+                document.addEventListener('touchmove', resizeTouch);
+                document.addEventListener('touchend', stopResizeTouch);
+            });
+            
+            function resize(e) {
+                if (!isResizing) return;
+                
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                
+                applyResize(dx, dy);
+            }
+            
+            function resizeTouch(e) {
+                if (!isResizing) return;
+                e.preventDefault();
+                
+                const touch = e.touches[0];
+                const dx = touch.clientX - startX;
+                const dy = touch.clientY - startY;
+                
+                applyResize(dx, dy);
+            }
+            
+            function applyResize(dx, dy) {
+                let newWidth = startWidth;
+                let newHeight = startHeight;
+                let newLeft = startLeft;
+                let newTop = startTop;
+                
+                if (position.includes('right')) {
+                    newWidth = startWidth + dx;
+                }
+                if (position.includes('bottom')) {
+                    newHeight = startHeight + dy;
+                }
+                if (position.includes('left')) {
+                    newWidth = startWidth - dx;
+                    newLeft = startLeft + dx;
+                }
+                if (position.includes('top')) {
+                    newHeight = startHeight - dy;
+                    newTop = startTop + dy;
+                }
+                
+                // 限制最小尺寸
+                if (newWidth > 20) {
+                    element.style.width = `${newWidth}px`;
+                    if (position.includes('left')) {
+                        element.style.left = `${newLeft}px`;
+                    }
+                }
+                
+                if (newHeight > 20) {
+                    element.style.height = `${newHeight}px`;
+                    if (position.includes('top')) {
+                        element.style.top = `${newTop}px`;
+                    }
+                }
+            }
+            
+            function stopResize() {
+                isResizing = false;
+                document.removeEventListener('mousemove', resize);
+                document.removeEventListener('mouseup', stopResize);
+            }
+            
+            function stopResizeTouch() {
+                isResizing = false;
+                document.removeEventListener('touchmove', resizeTouch);
+                document.removeEventListener('touchend', stopResizeTouch);
+            }
+        }
+        
+        // 使元素可旋转
+        function makeRotatable(handle, element) {
+            let isRotating = false;
+            let startAngle, initialAngle;
+            
+            // 鼠标事件
+            handle.addEventListener('mousedown', function(e) {
+                e.stopPropagation();
+                isRotating = true;
+                
+                const rect = element.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                
+                startAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+                initialAngle = parseFloat(element.style.transform?.replace('rotate(', '')?.replace('deg)', '') || 0);
+                
+                document.addEventListener('mousemove', rotate);
+                document.addEventListener('mouseup', stopRotate);
+            });
+            
+            // 触摸事件
+            handle.addEventListener('touchstart', function(e) {
+                e.stopPropagation();
+                e.preventDefault();
+                isRotating = true;
+                
+                const rect = element.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const touch = e.touches[0];
+                
+                startAngle = Math.atan2(touch.clientY - centerY, touch.clientX - centerX);
+                initialAngle = parseFloat(element.style.transform?.replace('rotate(', '')?.replace('deg)', '') || 0);
+                
+                document.addEventListener('touchmove', rotateTouch);
+                document.addEventListener('touchend', stopRotateTouch);
+            });
+            
+            function rotate(e) {
+                if (!isRotating) return;
+                
+                const rect = element.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                
+                const currentAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+                const angleDiff = (currentAngle - startAngle) * 180 / Math.PI;
+                
+                element.style.transform = `rotate(${initialAngle + angleDiff}deg)`;
+            }
+            
+            function rotateTouch(e) {
+                if (!isRotating) return;
+                e.preventDefault();
+                
+                const rect = element.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const touch = e.touches[0];
+                
+                const currentAngle = Math.atan2(touch.clientY - centerY, touch.clientX - centerX);
+                const angleDiff = (currentAngle - startAngle) * 180 / Math.PI;
+                
+                element.style.transform = `rotate(${initialAngle + angleDiff}deg)`;
+            }
+            
+            function stopRotate() {
+                isRotating = false;
+                document.removeEventListener('mousemove', rotate);
+                document.removeEventListener('mouseup', stopRotate);
+            }
+            
+            function stopRotateTouch() {
+                isRotating = false;
+                document.removeEventListener('touchmove', rotateTouch);
+                document.removeEventListener('touchend', stopRotateTouch);
+            }
+        }
+        
+        // 选择元素
+        function selectElement(element) {
+            // 取消之前选中的元素
+            if (selectedElement) {
+                selectedElement.classList.remove('selected');
+            }
+            
+            // 选中新元素
+            selectedElement = element;
+            selectedElement.classList.add('selected');
+        }
+        
+        // 使元素可移动
+        function makeMovable(element) {
+            let isDragging = false;
+            let startX, startY, initialLeft, initialTop;
+            
+            // 鼠标事件
+            element.addEventListener('mousedown', function(e) {
+                if (e.target.classList.contains('resize-handle') || 
+                    e.target.classList.contains('rotate-handle')) {
+                    return;
+                }
+                
+                isDragging = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                initialLeft = parseInt(document.defaultView.getComputedStyle(element).left, 10);
+                initialTop = parseInt(document.defaultView.getComputedStyle(element).top, 10);
+                
+                // 选中元素
+                selectElement(element);
+                
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('mouseup', stopDrag);
+            });
+            
+            // 触摸事件
+            element.addEventListener('touchstart', function(e) {
+                if (e.target.classList.contains('resize-handle') || 
+                    e.target.classList.contains('rotate-handle')) {
+                    return;
+                }
+                
+                e.preventDefault();
+                isDragging = true;
+                const touch = e.touches[0];
+                startX = touch.clientX;
+                startY = touch.clientY;
+                initialLeft = parseInt(document.defaultView.getComputedStyle(element).left, 10);
+                initialTop = parseInt(document.defaultView.getComputedStyle(element).top, 10);
+                
+                // 选中元素
+                selectElement(element);
+                
+                document.addEventListener('touchmove', dragTouch);
+                document.addEventListener('touchend', stopDragTouch);
+            });
+            
+            function drag(e) {
+                if (!isDragging) return;
+                
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                
+                element.style.left = `${initialLeft + dx}px`;
+                element.style.top = `${initialTop + dy}px`;
+            }
+            
+            function dragTouch(e) {
+                if (!isDragging) return;
+                e.preventDefault();
+                
+                const touch = e.touches[0];
+                const dx = touch.clientX - startX;
+                const dy = touch.clientY - startY;
+                
+                element.style.left = `${initialLeft + dx}px`;
+                element.style.top = `${initialTop + dy}px`;
+            }
+            
+            function stopDrag() {
+                isDragging = false;
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('mouseup', stopDrag);
+            }
+            
+            function stopDragTouch() {
+                isDragging = false;
+                document.removeEventListener('touchmove', dragTouch);
+                document.removeEventListener('touchend', stopDragTouch);
+            }
+        }
+        
+        // 保存功能 - 修复形变问题
+        document.getElementById('saveBtn').addEventListener('click', function() {
+            // 创建一个临时canvas用于保存，尺寸与画布相同
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height;
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            // 设置白色背景
+            tempCtx.fillStyle = 'white';
+            tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+            
+            // 绘制原始内容
+            tempCtx.drawImage(canvas, 0, 0);
+            
+            // 绘制所有可移动元素
+            const movableElements = document.querySelectorAll('.movable');
+            movableElements.forEach(element => {
+                const rect = element.getBoundingClientRect();
+                const canvasRect = canvas.getBoundingClientRect();
+                
+                const x = rect.left - canvasRect.left;
+                const y = rect.top - canvasRect.top;
+                const width = rect.width;
+                const height = rect.height;
+                
+                if (element.classList.contains('text-element')) {
+                    tempCtx.save();
+                    // 获取旋转角度
+                    const transform = element.style.transform;
+                    let angle = 0;
+                    if (transform) {
+                        const match = transform.match(/rotate\(([^)]+)deg\)/);
+                        if (match) {
+                            angle = parseFloat(match[1]);
+                        }
+                    }
+                    
+                    // 应用旋转
+                    if (angle !== 0) {
+                        tempCtx.translate(x + width/2, y + height/2);
+                        tempCtx.rotate(angle * Math.PI / 180);
+                        tempCtx.translate(-(x + width/2), -(y + height/2));
+                    }
+                    
+                    tempCtx.font = `${element.style.fontSize} ${element.style.fontFamily}`;
+                    tempCtx.fillStyle = element.style.color;
+                    
+                    // 处理文字换行
+                    const words = element.textContent.split(' ');
+                    let line = '';
+                    const lineHeight = parseInt(element.style.fontSize) * 1.2;
+                    let testY = y;
+                    
+                    for (let n = 0; n < words.length; n++) {
+                        const testLine = line + words[n] + ' ';
+                        const metrics = tempCtx.measureText(testLine);
+                        const testWidth = metrics.width;
+                        
+                        if (testWidth > width && n > 0) {
+                            tempCtx.fillText(line, x, testY);
+                            line = words[n] + ' ';
+                            testY += lineHeight;
+                        } else {
+                            line = testLine;
+                        }
+                    }
+                    tempCtx.fillText(line, x, testY);
+                    
+                    tempCtx.restore();
+                } else if (element.querySelector('img')) {
+                    tempCtx.save();
+                    // 获取旋转角度
+                    const transform = element.style.transform;
+                    let angle = 0;
+                    if (transform) {
+                        const match = transform.match(/rotate\(([^)]+)deg\)/);
+                        if (match) {
+                            angle = parseFloat(match[1]);
+                        }
+                    }
+                    
+                    // 应用旋转
+                    if (angle !== 0) {
+                        tempCtx.translate(x + width/2, y + height/2);
+                        tempCtx.rotate(angle * Math.PI / 180);
+                        tempCtx.translate(-(x + width/2), -(y + height/2));
+                    }
+                    
+                    const img = element.querySelector('img');
+                    tempCtx.drawImage(img, x, y, width, height);
+                    tempCtx.restore();
+                }
+            });
+            
+            // 创建下载链接
+            const link = document.createElement('a');
+            link.download = '我的博物馆之旅.jpg';
+            link.href = tempCanvas.toDataURL('image/jpeg', 0.9);
+            link.click();
+        });
+        
+        // 初始化
+        window.addEventListener('load', initCanvas);
+        window.addEventListener('resize', resizeCanvas);
+    </script>
+</body>
+</html>
